@@ -250,3 +250,10 @@
 .photo-gallery {
   @apply grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 p-4 bg-black;
 }
+
+/* MagicUI Theme Toggler View Transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

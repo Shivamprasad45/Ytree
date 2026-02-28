@@ -23,6 +23,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { NumberTicker } from "@/registry/magicui/number-ticker";
 
 interface LeaderboardItem {
   _id: string;
@@ -162,7 +163,10 @@ export default function Leaderboard() {
             >
               <TreePine className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
               <span className="text-xs sm:text-sm">
-                {data.reduce((sum, item) => sum + item.totalTrees, 0)} Trees
+                <NumberTicker
+                  value={data.reduce((sum, item) => sum + item.totalTrees, 0)}
+                  className="text-white"
+                /> Trees
               </span>
             </Badge>
           </div>
@@ -308,8 +312,8 @@ export default function Leaderboard() {
                                 {actualRank === 1
                                   ? "Champion"
                                   : actualRank === 2
-                                  ? "Runner-up"
-                                  : "Top 3"}
+                                    ? "Runner-up"
+                                    : "Top 3"}
                               </Badge>
                             )}
                           </div>
@@ -321,7 +325,7 @@ export default function Leaderboard() {
                         )}
                         <td className="px-2 sm:px-4 py-2 sm:py-3 text-right">
                           <div className="flex items-center justify-end gap-1 font-semibold text-emerald-700">
-                            {item.totalTrees}
+                            <NumberTicker value={item.totalTrees} className="text-emerald-700" />
                             <Leaf className="h-3 w-3 sm:h-4 sm:w-4 ml-1" />
                           </div>
                         </td>
@@ -394,11 +398,10 @@ export default function Leaderboard() {
                           currentPage === pageNum ? "default" : "outline"
                         }
                         size="icon"
-                        className={`h-8 w-8 sm:h-9 sm:w-9 ${
-                          currentPage === pageNum
+                        className={`h-8 w-8 sm:h-9 sm:w-9 ${currentPage === pageNum
                             ? "bg-emerald-600 hover:bg-emerald-700"
                             : "border-emerald-200"
-                        }`}
+                          }`}
                       >
                         {pageNum}
                       </Button>

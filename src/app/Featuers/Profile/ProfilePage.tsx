@@ -26,6 +26,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
+import { AnimatedThemeToggler } from "@/registry/magicui/animated-theme-toggler";
+import { AnimatedCircularProgressBar } from "@/registry/magicui/animated-circular-progress-bar";
 import { useGetProfileQuery, useUpdateProfileMutation } from "./ProfileAPIS";
 import { Country, State, City } from "country-state-city";
 import {
@@ -262,10 +264,14 @@ export default function ProfilePage() {
     const RoleIcon = roleInfo.icon;
 
     return (
-        <div className="max-w-4xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto py-10 px-4 sm:px-6 lg:px-8 border border-border rounded-3xl">
             {/* Header Profile Section */}
-            <div className="bg-card rounded-3xl shadow-xl overflow-hidden border border-border mb-8">
-                <div className="h-32 bg-gradient-to-r from-green-400 to-blue-500" />
+            <div className="bg-card rounded-3xl shadow-xl overflow-hidden border border-border mb-8 relative">
+                {/* Floating Theme Toggler right inside the rounded header border */}
+                <div className="absolute top-4 right-4 z-10">
+                    <AnimatedThemeToggler className="bg-white/10 dark:bg-black/20 backdrop-blur-md border border-white/20 dark:border-white/10 shadow-lg hover:scale-105 hover:bg-white/20 dark:hover:bg-white/10 transition-all duration-300" />
+                </div>
+                <div className="h-20" />
                 <div className="px-8 pb-8">
                     <div className="relative flex justify-between items-end -mt-12">
                         <div className="relative">
@@ -279,20 +285,24 @@ export default function ProfilePage() {
                             </div>
                         </div>
 
-                        <div className="flex flex-col items-end gap-2">
-                            <div className="w-48 space-y-1.5">
-                                <div className="flex justify-between text-[10px] font-black uppercase tracking-wider text-muted-foreground">
-                                    <span>Profile Completion</span>
-                                    <span className="text-green-600 dark:text-green-400">{completionPercentage}%</span>
-                                </div>
-                                <Progress value={completionPercentage} className="h-2 bg-muted" />
+                        <div className="flex flex-col items-end gap-3">
+                            <div className="flex flex-col items-center gap-2 bg-card/60 backdrop-blur-md px-4 py-3 rounded-2xl border border-white/20 shadow-sm">
+                                <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/80">Profile Completion</span>
+                                <AnimatedCircularProgressBar
+                                    max={100}
+                                    min={0}
+                                    value={completionPercentage || 0}
+                                    gaugePrimaryColor="rgb(34 197 94)"
+                                    gaugeSecondaryColor="rgba(156, 163, 175, 0.2)"
+                                    className="size-20 text-green-600 dark:text-green-400"
+                                />
                             </div>
                             <Button
                                 onClick={() => router.push(roleInfo.dashboard)}
-                                className="rounded-xl shadow-md flex items-center gap-2 font-bold"
+                                className="rounded-xl shadow-md flex items-center justify-center gap-2 font-bold w-full"
                             >
                                 <LayoutDashboard className="w-4 h-4" />
-                                Go to Dashboard
+                                Dashboard
                             </Button>
                         </div>
                     </div>

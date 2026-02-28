@@ -30,7 +30,7 @@ export default function Home() {
 
 
 
-      <div className="h-screen overflow-y-scroll snap-y snap-mandatory scroll-smooth bg-black">
+      <div className="h-screen snap-y snap-mandatory bg-black overflow-y-scroll [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {scenes.map((scene) => (
           <div key={scene.id} className="h-screen snap-start relative">
 
