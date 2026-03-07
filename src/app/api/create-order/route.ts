@@ -32,6 +32,12 @@ export async function POST(req: NextRequest) {
     // Create an order with Razorpay
     const response: any = await razorpay.orders.create(options);
 
+    // 🔔 Telegram: Payment Initiated Alert
+    const { sendTelegramAlert } = await import("@/Utils/telegram");
+    sendTelegramAlert(
+      `💰 <b>Payment Initiated!</b>\n💵 Amount: ₹${amount}\n💱 Currency: ${currency}\n🆔 Order: ${response.id}`
+    );
+
     // Return success response with the order details
     return NextResponse.json({
       status: 200,

@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 const Hero: React.FC = () => {
   return (
-    <section className="relative px-4 sm:px-6 py-8 sm:py-10">
+    <section className="relative px-4 sm:px-6 py-8 sm:py-10 top-0 bg-hero-pattern bg-cover bg-center">
       <div className="max-w-[1200px] mx-auto">
         <div className="relative overflow-hidden rounded-3xl min-h-[500px] sm:min-h-[600px] flex items-center justify-center p-6 sm:p-8 text-center bg-hero-pattern bg-cover bg-center">
           {/* Overlay for better text contrast */}

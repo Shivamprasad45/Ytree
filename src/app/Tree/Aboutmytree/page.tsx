@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import type React from "react";
 
 import { FFmpeg } from "@ffmpeg/ffmpeg";
@@ -690,8 +691,7 @@ export default function MapVideoForm({ params }: { params: { id: string } }) {
     ) => {
       const images: { url: string; zoomLevel: number }[] = [];
       const zoomRange = maxZoom - minZoom;
-      const accessToken =
-        "pk.eyJ1IjoidmFuYWdyb3czNDQ1IiwiYSI6ImNtOThlMTFyZTAxejAya3NlbGRoaHFxOWQifQ.0KYHnJMDy2KXRUkA0CaOlQ";
+      const accessToken = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
 
       // Pre-calculate all zoom levels at once to avoid redundant calculations in the loop
       for (let i = 0; i < totalFrames; i++) {
@@ -1280,13 +1280,13 @@ export default function MapVideoForm({ params }: { params: { id: string } }) {
             ]);
 
             const finalData = await ffmpeg.readFile("final_with_music.mp4");
-            const finalBlob = new Blob([finalData], { type: "video/mp4" });
+            const finalBlob = new Blob([finalData as any], { type: "video/mp4" });
             const finalUrl = URL.createObjectURL(finalBlob);
             setVideoUrl(finalUrl);
           } else {
             // If music fails, just use the video without music
             const mainData = await ffmpeg.readFile("main.mp4");
-            const mainBlob = new Blob([mainData], { type: "video/mp4" });
+            const mainBlob = new Blob([mainData as any], { type: "video/mp4" });
             const mainUrl = URL.createObjectURL(mainBlob);
             setVideoUrl(mainUrl);
           }
@@ -1294,14 +1294,14 @@ export default function MapVideoForm({ params }: { params: { id: string } }) {
           console.error("Error adding music:", error);
           // Fallback to video without music
           const mainData = await ffmpeg.readFile("main.mp4");
-          const mainBlob = new Blob([mainData], { type: "video/mp4" });
+          const mainBlob = new Blob([mainData as any], { type: "video/mp4" });
           const mainUrl = URL.createObjectURL(mainBlob);
           setVideoUrl(mainUrl);
         }
       } else {
         // Use video without music if music is disabled
         const mainData = await ffmpeg.readFile("main.mp4");
-        const mainBlob = new Blob([mainData], { type: "video/mp4" });
+        const mainBlob = new Blob([mainData as any], { type: "video/mp4" });
         const mainUrl = URL.createObjectURL(mainBlob);
         setVideoUrl(mainUrl);
       }
@@ -1338,13 +1338,12 @@ export default function MapVideoForm({ params }: { params: { id: string } }) {
         </h3>
         {treeData.imageURL && (
           <div className="mb-3">
-            <img
+            <Image
               src={treeData.imageURL || "/placeholder.svg"}
               alt={treeData.name || "Tree"}
+              width={800}
+              height={400}
               className="w-full h-40 object-cover rounded-md"
-              onError={(e) => {
-                e.currentTarget.src = "/tree-placeholder.jpg";
-              }}
             />
           </div>
         )}

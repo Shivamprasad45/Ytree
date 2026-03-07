@@ -141,6 +141,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 { $inc: { referredUsers: 1 } }
               );
             }
+
+            // 🔔 Telegram: New Signup Alert
+            const { sendTelegramAlert } = await import("./Utils/telegram");
+            sendTelegramAlert(
+              `🆕 <b>New Signup!</b>\n👤 Name: ${name}\n📧 Email: ${email}\n🏷 Role: ${selectedRole}`
+            );
           } else {
             // Update role if it's different to honor the current selection
             if (existingUser.role !== selectedRole) {
@@ -148,6 +154,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
               await existingUser.save();
             }
           }
+
+          // 🔔 Telegram: Login Alert
+          const { sendTelegramAlert: sendLoginAlert } = await import("./Utils/telegram");
+          sendLoginAlert(
+            `🔐 <b>Login</b>\n📧 Email: ${email}\n🔑 Provider: ${account.provider}`
+          );
 
           return true;
         } catch (error) {

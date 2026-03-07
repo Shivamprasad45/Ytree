@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import MaxWidthRappers from "@/components/MaxWidthRapper";
 import PartnerAboutSheet from "../Components/PartnerAboutSheet";
-import GoogleAd from "../Components/GoogleAd";
+// import GoogleAd from "../Components/GoogleAd";
 import { Partner, PartnerStats } from "../Featuers/Partners/PartnerStatsApi";
 
 interface PartnersClientProps {
@@ -67,9 +67,9 @@ export default function PartnersClient({ initialPartners, initialStats }: Partne
                 </MaxWidthRappers>
             </section>
 
-            <MaxWidthRappers>
-                <GoogleAd slotId="8932948273" className="mt-8" />
-            </MaxWidthRappers>
+            {/* <MaxWidthRappers>
+                {/* <GoogleAd slotId="8932948273" className="mt-8" /> */}
+            {/* </MaxWidthRappers>  */}
 
             {/* Stats Section */}
             <section className="py-20 relative">
@@ -250,7 +250,7 @@ export default function PartnersClient({ initialPartners, initialStats }: Partne
 
             <MaxWidthRappers>
                 <div className="py-8">
-                    <GoogleAd slotId="8932948273" />
+                    {/* <GoogleAd slotId="8932948273" /> */}
                 </div>
             </MaxWidthRappers>
 

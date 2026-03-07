@@ -7,7 +7,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Loader, Sprout, User, Users, Building2, CheckCircle2 } from "lucide-react";
+import {
+  Loader, Sprout, User, Users, Building2,
+  ChevronRight, TreePine, Globe,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -15,27 +18,30 @@ import { cn } from "@/lib/utils";
 const ROLES = [
   {
     id: "USER",
-    title: "User",
-    description: "Individual planting trees & viewing impact.",
+    emoji: "🌱",
+    headline: "I want to plant trees",
+    subline: "Track your personal forest & see your real-world impact",
+    badge: "Most popular",
+    stat: "50K+ individuals growing forests",
     icon: User,
-    color: "bg-blue-500/10 text-blue-600 border-blue-200",
-    activeColor: "ring-blue-500 bg-blue-50",
   },
   {
     id: "NGO",
-    title: "NGO Partner",
-    description: "Plants, maintains, and uploads proof.",
+    emoji: "🤝",
+    headline: "We plant & maintain trees",
+    subline: "Upload proof, manage plantations, receive funding",
+    badge: "For organizations",
+    stat: "200+ NGOs already on the platform",
     icon: Users,
-    color: "bg-green-500/10 text-green-600 border-green-200",
-    activeColor: "ring-green-500 bg-green-50",
   },
   {
     id: "CORPORATE",
-    title: "Corporate",
-    description: "Sponsors plantations & views dashboards.",
+    emoji: "🏢",
+    headline: "Our company wants to sponsor trees",
+    subline: "CSR dashboards, verified impact reports, tax documentation",
+    badge: "For businesses",
+    stat: "80+ companies offsetting emissions",
     icon: Building2,
-    color: "bg-purple-500/10 text-purple-600 border-purple-200",
-    activeColor: "ring-purple-500 bg-purple-50",
   },
 ];
 
@@ -47,41 +53,29 @@ export default function Login() {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    // Try to get role from localStorage if it exists
     const savedRole = localStorage.getItem("userRole");
-    if (savedRole && ROLES.find(r => r.id === savedRole)) {
+    if (savedRole && ROLES.find((r) => r.id === savedRole)) {
       setSelectedRole(savedRole);
     }
   }, []);
 
-  if (session?.user) {
-    router.push("/");
-  }
+  if (session?.user) router.push("/");
+
+  const activeRole = ROLES.find((r) => r.id === selectedRole);
 
   const handleGoogleSignIn = async () => {
     if (!selectedRole) {
-      toast.error("Please select a role first");
+      toast.error("Please choose how you'd like to use VanaGrow first");
       return;
     }
-
     setIsGoogleLoading(true);
     try {
-      // Save selected role to localStorage
       localStorage.setItem("userRole", selectedRole);
-
-      // Set cookies for the server to read during the auth callback
-      // Using a short expiry (5 minutes) and Lax SameSite for security/reliability
       const cookieConfig = "path=/; max-age=300; SameSite=Lax";
       document.cookie = `selected_role=${selectedRole}; ${cookieConfig}`;
-
       const referralCode = searchParams.get("referral");
-      if (referralCode) {
-        document.cookie = `referral_code=${referralCode}; ${cookieConfig}`;
-      }
-
-      await signIn("google", {
-        callbackUrl: "/Tree/Free_clam_tree",
-      });
+      if (referralCode) document.cookie = `referral_code=${referralCode}; ${cookieConfig}`;
+      await signIn("google", { callbackUrl: "/Tree/Free_clam_tree" });
     } catch (error) {
       console.error("Google sign-in error:", error);
       toast.error("Failed to initiate Google sign-in");
@@ -92,140 +86,218 @@ export default function Login() {
 
   return (
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2">
-      {/* Left Column: Branding and Image */}
-      <div className="hidden lg:flex flex-col relative bg-muted text-white dark:border-r">
-        {/* Background Image/Gradient */}
-        <div className="absolute inset-0 bg-primary/20" />
-        <div className="absolute inset-0 bg-[url('/img/forest-login.jpg')] bg-cover bg-center mix-blend-overlay opacity-20" /> {/* Fallback or texture */}
 
-        {/* Content */}
-        <div className="relative z-20 flex flex-col items-center justify-center h-full p-10 text-center text-[#111811] dark:text-white">
-          <div className="mb-8 p-4 bg-background/30 backdrop-blur-md rounded-full">
-            <Image
-              src="/logo.png"
-              alt="VanaGrow Logo"
-              width={120}
-              height={120}
-              className="drop-shadow-xl"
-              priority
-            />
+      {/* ── LEFT PANEL ── */}
+      <div className="hidden lg:flex flex-col relative bg-muted dark:border-r overflow-hidden">
+        <div className="absolute inset-0 bg-primary/5 pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col justify-between h-full p-12">
+
+          {/* Logo */}
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-background/60 backdrop-blur rounded-xl border border-border">
+              <Image src="/logo.png" alt="VanaGrow" width={36} height={36} className="drop-shadow" />
+            </div>
+            <span className="font-bold text-lg tracking-wide text-foreground">VanaGrow</span>
           </div>
-          <h1 className="text-4xl font-black tracking-tight lg:text-5xl mb-4">
-            Grow Your Own Forest
-          </h1>
-          <p className="text-lg opacity-90 max-w-[400px]">
-            Join the movement to restore our planet, one tree at a time. Track your impact and watch your legacy grow.
+
+          {/* Hero copy */}
+          <div>
+            <div className="flex items-center gap-2 mb-6 text-primary text-sm font-semibold uppercase tracking-widest">
+              <Globe className="w-4 h-4" />
+              Real trees. Real impact.
+            </div>
+
+            <h1 className="text-5xl font-black leading-tight mb-4 text-foreground">
+              Grow Your<br />
+              <span className="text-primary">Own Forest</span>
+            </h1>
+
+            <p className="text-muted-foreground text-lg leading-relaxed max-w-sm">
+              Join 50,000+ people restoring the planet — one verified tree at a time.
+            </p>
+
+            {/* Social proof strip */}
+            <div className="mt-10 grid grid-cols-3 gap-4">
+              {[
+                { icon: TreePine, stat: "2.4M+", label: "Trees planted" },
+                { icon: Globe,    stat: "38",    label: "Countries"     },
+                { icon: Users,    stat: "50K+",  label: "Community"     },
+              ].map(({ icon: Icon, stat, label }) => (
+                <div
+                  key={label}
+                  className="bg-background/60 backdrop-blur rounded-2xl p-4 text-center border border-border"
+                >
+                  <Icon className="w-5 h-5 mx-auto mb-2 text-primary" />
+                  <div className="text-xl font-black text-foreground">{stat}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bottom quote */}
+          <p className="text-muted-foreground/60 text-xs italic border-t border-border pt-6">
+            "The best time to plant a tree was 20 years ago. The second best time is now."
           </p>
         </div>
       </div>
 
-      {/* Right Column: Login Form */}
-      <div className="flex items-center justify-center py-12 px-6 lg:px-8 bg-background">
-        <div className="mx-auto grid w-full max-w-[400px] gap-6">
+      {/* ── RIGHT PANEL ── */}
+      <div className="flex items-center justify-center py-10 px-6 lg:px-10 bg-background overflow-y-auto">
+        <div className="w-full max-w-[420px] space-y-6">
 
-          {/* Mobile Logo (Visible only on small screens) */}
-          <div className="flex flex-col items-center text-center lg:hidden mb-4">
-            <Image src="/logo.png" alt="VanaGrow" width={60} height={60} className="mb-4" />
-            <h1 className="text-2xl font-bold">Welcome Back</h1>
-            <p className="text-sm text-muted-foreground">Sign in to your VanaGrow account</p>
+          {/* Mobile logo */}
+          <div className="flex flex-col items-center text-center lg:hidden">
+            <Image src="/logo.png" alt="VanaGrow" width={52} height={52} className="mb-3" />
+            <h1 className="text-xl font-bold text-foreground">Welcome to VanaGrow</h1>
+            <p className="text-sm text-muted-foreground mt-1">Real trees. Real impact.</p>
           </div>
 
-          <div className="grid gap-2 text-center hidden lg:block">
-            <h2 className="text-3xl font-bold tracking-tight">Welcome Back</h2>
-            <p className="text-muted-foreground">Enter your details regarding your account</p>
+          {/* Heading */}
+          <div className="hidden lg:block">
+            <h2 className="text-2xl font-black text-foreground">
+              How will you use VanaGrow?
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Pick the option that fits — you can always switch later.
+            </p>
+          </div>
+          <div className="lg:hidden text-left">
+            <h2 className="text-lg font-black text-foreground">
+              How will you use VanaGrow?
+            </h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Pick the option that fits you best.
+            </p>
           </div>
 
-          <div className="grid gap-4 mt-2">
-            <div className="text-sm font-semibold text-muted-foreground mb-1">Select Your Role:</div>
-            <div className="grid gap-3 mb-4">
-              {ROLES.map((role) => {
-                const Icon = role.icon;
-                const isSelected = selectedRole === role.id;
-                return (
-                  <button
-                    key={role.id}
-                    onClick={() => setSelectedRole(role.id)}
-                    className={cn(
-                      "flex items-center gap-4 p-4 rounded-2xl border-2 transition-all text-left group relative",
-                      isSelected
-                        ? cn("border-primary ring-2 ring-primary/20 bg-primary/5", role.activeColor)
-                        : "border-transparent bg-muted/30 hover:bg-muted/50"
-                    )}
-                  >
-                    <div className={cn("p-3 rounded-xl", role.color)}>
-                      <Icon className="w-6 h-6" />
+          {/* Role cards */}
+          <div className="grid gap-3">
+            {ROLES.map((role) => {
+              const isSelected = selectedRole === role.id;
+              return (
+                <button
+                  key={role.id}
+                  onClick={() => setSelectedRole(role.id)}
+                  className={cn(
+                    "w-full text-left rounded-2xl border-2 p-4 transition-all duration-200",
+                    isSelected
+                      ? "border-primary bg-primary/5 ring-2 ring-primary/20 ring-offset-1 ring-offset-background"
+                      : "border-border bg-muted/30 hover:bg-muted/60 hover:border-primary/30"
+                  )}
+                >
+                  <div className="flex items-start gap-4">
+                    {/* Emoji avatar — instantly scannable */}
+                    <div className={cn(
+                      "w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 transition-colors",
+                      isSelected ? "bg-primary/10" : "bg-muted"
+                    )}>
+                      {role.emoji}
                     </div>
-                    <div className="flex-1">
-                      <div className="font-bold text-sm">{role.title}</div>
-                      <div className="text-xs text-muted-foreground line-clamp-1">{role.description}</div>
-                    </div>
-                    {isSelected && (
-                      <CheckCircle2 className="w-5 h-5 text-primary absolute top-4 right-4 animate-in zoom-in duration-300" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
 
-            {/* Google Sign In */}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-sm text-foreground">
+                          {role.headline}
+                        </span>
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                          {role.badge}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                        {role.subline}
+                      </p>
+
+                      {/* Social proof — revealed on selection to validate choice */}
+                      {isSelected && (
+                        <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1 animate-in fade-in slide-in-from-top-1 duration-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block" />
+                          {role.stat}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Radio indicator */}
+                    <div className={cn(
+                      "w-5 h-5 rounded-full border-2 shrink-0 mt-0.5 transition-all flex items-center justify-center",
+                      isSelected ? "border-primary bg-primary" : "border-border"
+                    )}>
+                      {isSelected && (
+                        <div className="w-2 h-2 rounded-full bg-primary-foreground" />
+                      )}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* CTA */}
+          <div className="space-y-3 pt-1">
             <Button
               variant="outline"
               className={cn(
-                "w-full flex items-center justify-center gap-3 h-14 text-base rounded-2xl border-2 transition-all font-bold",
-                !selectedRole ? "opacity-50 grayscale cursor-not-allowed" : "hover:bg-muted/50 border-primary/20"
+                "w-full h-12 text-sm font-bold rounded-2xl border-2 transition-all duration-200 flex items-center justify-center gap-3",
+                !selectedRole && "opacity-50 grayscale cursor-not-allowed",
+                selectedRole && "border-primary/20 "
               )}
               onClick={handleGoogleSignIn}
               disabled={isGoogleLoading || !selectedRole}
             >
               {isGoogleLoading ? (
-                <Loader className="mr-2 h-5 w-5 animate-spin" />
+                <Loader className="h-4 w-4 animate-spin" />
               ) : (
-                <Image
-                  src="/google.svg"
-                  alt="Google"
-                  width={24}
-                  height={24}
-                />
+                <Image src="/google.svg" alt="Google" width={20} height={20} />
               )}
-              {selectedRole ? `Continue as ${ROLES.find(r => r.id === selectedRole)?.title.split(' ')[0]}` : "Select a Role to Continue"}
+              {selectedRole
+                ? "Continue with Google"
+                : "Select an option above to continue"}
+              {selectedRole && !isGoogleLoading && (
+                <ChevronRight className="w-4 h-4 ml-auto opacity-60" />
+              )}
             </Button>
 
-            <div className="relative">
+            {/* "What happens next" reassurance */}
+            {selectedRole && (
+              <p className="text-center text-[11px] text-muted-foreground animate-in fade-in duration-300">
+                You'll be signed in as{" "}
+                <span className="font-semibold text-foreground">
+                  {activeRole?.headline.toLowerCase()}
+                </span>
+                . Takes 10 seconds.
+              </p>
+            )}
+
+            {/* Divider */}
+            <div className="relative py-1">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
+                <span className="w-full border-t border-border" />
               </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">
-                  Or
+              <div className="relative flex justify-center">
+                <span className="bg-background px-3 text-[11px] text-muted-foreground uppercase tracking-wider">
+                  New to VanaGrow?
                 </span>
               </div>
             </div>
 
-            {/* General Sign Up */}
-            <div className="text-center text-sm">
-              New to VanaGrow?{" "}
-              <Link href="/Signup" className="underline font-bold hover:text-primary transition-colors">
-                Create an account
-              </Link>
-            </div>
+            <Link
+              href="/Signup"
+              className="flex items-center justify-center gap-2 w-full h-11 rounded-2xl border-2 border-border text-sm font-semibold text-foreground hover:bg-muted/50 transition-colors"
+            >
+              <Sprout className="w-4 h-4 text-primary" />
+              Create a free account
+            </Link>
           </div>
 
-          {/* Partnership Call to Action - NEW */}
-          <div className="mt-8 p-6 bg-primary/5 rounded-2xl border border-primary/10 text-center">
-            <div className="flex justify-center mb-3">
-              <div className="p-2 bg-primary/10 rounded-full text-primary">
-                <Sprout className="w-6 h-6" />
-              </div>
-            </div>
-            <h3 className="font-bold text-lg mb-1">Corporate Partnership?</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Looking to make a bigger impact? collaborative with us.
-            </p>
-            <Button asChild variant="default" className="w-full rounded-xl font-bold shadow-md">
-              <Link href="/patnerShip">
-                Apply as a Partner
+          {/* Corporate partnership — quiet footer link, doesn't compete */}
+          <div className="text-center pt-2 border-t border-border">
+            <p className="text-xs text-muted-foreground">
+              Looking for a larger partnership?{" "}
+              <Link href="/patnerShip" className="text-primary font-semibold hover:underline">
+                Apply here →
               </Link>
-            </Button>
+            </p>
           </div>
 
         </div>

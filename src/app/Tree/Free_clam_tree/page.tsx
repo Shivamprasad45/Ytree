@@ -1,28 +1,27 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect, useRef } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 import {
   Leaf,
-  MapPin,
-  Camera as CameraIcon,
   Send,
   CheckCircle2,
+  TreePine,
+  Heart,
+  Users,
+  Sparkles,
+  ArrowRight,
+  ShieldCheck,
+  Timer,
+  Star,
 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
-// import Camera from "@/app/Components/Anothers/Camra";
-// import { motion } from "framer-motion";
-// import dynamic from "next/dynamic";
 import { useSelector } from "react-redux";
-import { Coords_Selector } from "@/app/Featuers/TreeOrder/TreeOrderSlice";
 import { useFree_plants_clamMutation } from "@/app/Featuers/TreeOrder/TreeOrderServices";
 import { UserSelector } from "@/app/Featuers/Auth/AuthSlice";
-import { useRouter } from "next/navigation"; // Fixed import for App Router
-
-// const Map = dynamic(() => import("../LogTree/Map"), {
-//   ssr: false,
-// });
+import { useRouter } from "next/navigation";
 
 const TREE_TYPES = [
   {
@@ -32,6 +31,8 @@ const TREE_TYPES = [
       "https://res.cloudinary.com/dn633knvv/image/upload/v1730888001/Neem_tree_3_ei3ww8.jpg",
     benefits: "Air purifier, medicinal properties",
     co2: "40kg per year",
+    emoji: "🌿",
+    tagline: "The Village Pharmacy",
   },
   {
     id: "tree3",
@@ -40,6 +41,8 @@ const TREE_TYPES = [
       "https://res.cloudinary.com/dn633knvv/image/upload/v1730888019/518619119_Significance-of-the-Peepal-Tree-in-Hinduism_wc7bmn.jpg",
     benefits: "Oxygen provider, cultural significance",
     co2: "60kg per year",
+    emoji: "🕉️",
+    tagline: "Sacred Oxygen Giant",
   },
   {
     id: "tree4",
@@ -48,6 +51,8 @@ const TREE_TYPES = [
       "https://res.cloudinary.com/dn633knvv/image/upload/v1730887982/e24b51c91f9d166061dedd2871f7678e_cvgupl.jpg",
     benefits: "Fruit bearing, shade provider",
     co2: "35kg per year",
+    emoji: "🥭",
+    tagline: "King of Fruits",
   },
   {
     id: "tree7",
@@ -56,7 +61,27 @@ const TREE_TYPES = [
       "https://res.cloudinary.com/dn633knvv/image/upload/v1730888072/Gen-Gar-3_tjqpwk.png",
     benefits: "Beautiful flowers, attracting pollinators",
     co2: "30kg per year",
+    emoji: "🌺",
+    tagline: "The Flame of the Forest",
   },
+];
+
+// Social proof — rotating messages
+const SOCIAL_PROOF_MESSAGES = [
+  "🎉 Aarav from Mumbai just claimed a Neem Tree!",
+  "🌱 1,247 trees claimed this month",
+  "💚 Priya from Delhi planted her 3rd tree today!",
+  "🌍 Together we've absorbed 12,000 kg of CO₂",
+  "🎊 Rahul from Pune claimed a Mango Tree 2 min ago",
+  "🌳 4,892 trees planted across India so far!",
+];
+
+const MOTIVATIONAL_REASONS = [
+  "For my children's future 🧒",
+  "In memory of a loved one 💐",
+  "To offset my carbon footprint 🌍",
+  "To celebrate a birthday 🎂",
+  "Because every tree counts 💚",
 ];
 
 interface Errors {
@@ -64,8 +89,6 @@ interface Errors {
   mobileNumber?: string;
   treeType?: string;
   reason?: string;
-  location?: string;
-  imageUrl?: string;
   [key: string]: string | undefined;
 }
 
@@ -74,24 +97,15 @@ interface CompletedSteps {
   treeSelection: boolean;
 }
 
-// interface LocationType {
-//   Address?: string;
-//   late?: number;
-//   long?: number;
-//   district?: string;
-//   state?: string;
-// }
-
 const Index = () => {
   const { toast } = useToast();
-  // const Plants_CurrentLocations = useSelector(Coords_Selector);
   const router = useRouter();
+
   // Form state
   const [name, setName] = useState("");
   const [mobileNumber, setMobileNumber] = useState("");
   const [reason, setReason] = useState("");
   const [treeType, setTreeType] = useState("");
-  // const [imageUrl, setImageUrl] = useState("");
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState<Errors>({});
   const [completedSteps, setCompletedSteps] = useState<CompletedSteps>({
@@ -99,37 +113,48 @@ const Index = () => {
     treeSelection: false,
   });
   const [formDataRestored, setFormDataRestored] = useState(false);
+  const [socialProofIndex, setSocialProofIndex] = useState(0);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [treesRemaining, setTreesRemaining] = useState(47);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const [FreeClam, { data, isLoading, isSuccess }] =
     useFree_plants_clamMutation();
   const user = useSelector(UserSelector);
 
-  // Initialize location with empty object to prevent null/undefined errors
-  // const [location, setLocation] = useState<LocationType>({});
+  // Social proof ticker
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSocialProofIndex((prev) => (prev + 1) % SOCIAL_PROOF_MESSAGES.length);
+    }, 3500);
+    return () => clearInterval(interval);
+  }, []);
 
-  // Handle successful submission and navigation
+  // Scarcity countdown
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTreesRemaining((prev) => (prev > 12 ? prev - 1 : 47));
+    }, 45000);
+    return () => clearInterval(interval);
+  }, []);
 
+  // Handle successful submission
   useEffect(() => {
     if (data?.error) {
       router.push("/Tree/Shop");
     }
-
     if (data?.success) {
+      setShowConfetti(true);
       toast({
-        title: "Tree Claim Submitted!",
-        description: "Your tree claim has been successfully submitted",
+        title: "🌳 Tree Claimed Successfully!",
+        description: "Your free tree is on its way. You're making a difference!",
       });
-      // Clear localStorage after successful submission
       localStorage.removeItem("treeClaimFormData");
-
-      // Show success toast
-
-      // Navigate to the my trees page
-      router.push("/Tree/Mytrees");
+      setTimeout(() => router.push("/Tree/Mytrees"), 2000);
     }
-  }, [isSuccess, router, toast]);
+  }, [isSuccess, router, toast, data?.error, data?.success]);
 
-  // Load saved form data from localStorage on component mount
+  // Load saved form data
   useEffect(() => {
     if (!formDataRestored) {
       try {
@@ -140,14 +165,7 @@ const Index = () => {
           setMobileNumber(formData.mobileNumber || "");
           setReason(formData.reason || "");
           setTreeType(formData.treeType || "");
-          // setImageUrl(formData.imageUrl || "");
           setStep(formData.step || 1);
-
-          // Safely restore location data
-          // if (formData.location) {
-          //   setLocation(formData.location);
-          // }
-
           setCompletedSteps(
             formData.completedSteps || {
               personalInfo: false,
@@ -155,8 +173,8 @@ const Index = () => {
             }
           );
           toast({
-            title: "Form Data Restored",
-            description: "Your progress has been restored",
+            title: "Welcome back! 👋",
+            description: "We saved your progress. Pick up where you left off!",
           });
         }
       } catch (error) {
@@ -166,7 +184,7 @@ const Index = () => {
     }
   }, [formDataRestored, toast]);
 
-  // Save form data to localStorage whenever relevant state changes
+  // Save form data
   useEffect(() => {
     if (formDataRestored) {
       const formData = {
@@ -179,36 +197,9 @@ const Index = () => {
       };
       localStorage.setItem("treeClaimFormData", JSON.stringify(formData));
     }
-  }, [
-    name,
-    mobileNumber,
-    reason,
-    treeType,
-
-    step,
-
-    completedSteps,
-    formDataRestored,
-  ]);
-
-  // Handle image selection
-  // const handleImageSelected = (url: string): void => {
-  //   setImageUrl(url);
-  //   if (errors.imageUrl) {
-  //     setErrors((prev) => {
-  //       const newErrors = { ...prev };
-  //       delete newErrors.imageUrl;
-  //       return newErrors;
-  //     });
-  //   }
-  //   setCompletedSteps((prev) => ({
-  //     ...prev,
-  //     photoUpload: true,
-  //   }));
-  // };
+  }, [name, mobileNumber, reason, treeType, step, completedSteps, formDataRestored]);
 
   const validateStep = (currentStep: number): boolean => {
-    console.log(currentStep);
     const newErrors: Errors = {};
 
     if (currentStep === 1) {
@@ -231,8 +222,7 @@ const Index = () => {
         newErrors.treeType = "Please select a tree type";
       }
       if (!reason || reason.length < 10) {
-        newErrors.reason =
-          "Please provide a detailed reason (min 10 characters)";
+        newErrors.reason = "Please share your reason (min 10 characters)";
       }
       setCompletedSteps((prev) => ({
         ...prev,
@@ -240,29 +230,7 @@ const Index = () => {
       }));
     }
 
-    // if (currentStep === 3) {
-    //   if (
-    //     !location ||
-    //     location.late === undefined ||
-    //     location.long === undefined
-    //   ) {
-    //     newErrors.location = "Please select a location on the map";
-    //   } else {
-    //     setCompletedSteps((prev) => ({
-    //       ...prev,
-    //       locationSelection: true,
-    //     }));
-    //   }
-    // }
-
-    // if (currentStep === 4) {
-    //   if (!imageUrl) {
-    //     newErrors.imageUrl = "Please upload a photo as proof";
-    //   }
-    // }
-
     setErrors(newErrors);
-
     return Object.keys(newErrors).length === 0;
   };
 
@@ -280,165 +248,238 @@ const Index = () => {
     e.preventDefault();
     if (!user) {
       router.push("/login");
-    }
-    if (!validateStep(2)) {
       return;
     }
+    if (!validateStep(2)) return;
 
     await FreeClam({
       mobil_number: mobileNumber,
-      findtree_id: treeType, // Assuming treeType corresponds to the tree ID
-      email: user?.email || "", // Replace with actual email input
+      findtree_id: treeType,
+      email: user?.email || "",
       name: name || "",
       reason: reason,
-
       Plaintid: "",
       UserId: user?._id || "",
       treeType,
     });
-
-    // Note: We don't need to handle success here as it's now moved to the useEffect
   };
 
-  // Function to get the selected tree info
-  const getSelectedTreeInfo = () => {
-    return TREE_TYPES.find((tree) => tree.id === treeType);
-  };
+  const selectedTree = TREE_TYPES.find((tree) => tree.id === treeType);
 
-  const selectedTree = getSelectedTreeInfo();
-
-  // Calculate progress percentage
   const getProgressPercentage = () => {
-    const stepsCompleted = Object.values(completedSteps).filter(Boolean).length;
-    return (stepsCompleted / 2) * 100;
-  };
-
-  const renderStepIndicator = () => {
-    return (
-      <div className="mb-8">
-        <div className="flex justify-between items-center mb-2">
-          {[1, 2].map((stepNum) => (
-            <div
-              key={stepNum}
-              className={`w-10 h-10 rounded-full flex items-center justify-center
-              ${step >= stepNum
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground"
-                }`}
-            >
-              {stepNum}
-            </div>
-          ))}
-        </div>
-        <div className=" bg-muted rounded-full h-2.5">
-          <div
-            className="bg-primary h-2.5 rounded-full"
-            style={{ width: `${getProgressPercentage()}%` }}
-          ></div>
-        </div>
-        <div className="flex justify-between text-xs mt-1 text-muted-foreground">
-          <span>Your Info</span>
-          <span>Tree Choice</span>
-        </div>
-      </div>
-    );
+    if (step === 1) return 15;
+    if (step === 2 && !treeType) return 50;
+    if (step === 2 && treeType && !reason) return 70;
+    if (step === 2 && treeType && reason) return 90;
+    return 100;
   };
 
   return (
-    <div className="container mx-auto py-8 px-4 bg-background min-h-screen">
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-primary">
-          Start Your Green Journey
-        </h1>
-        <p className="text-muted-foreground mt-2">
-          Join thousands of tree lovers making our planet greener!
-        </p>
+    <div className="min-h-screen bg-gradient-to-b from-green-50/50 via-background to-background dark:from-green-950/20 dark:via-background">
+
+      {/* ====== Social Proof Ticker ====== */}
+      <div className="bg-green-600 text-white py-2 overflow-hidden">
+        <div className="container mx-auto px-4 flex items-center justify-center gap-2">
+          <Sparkles className="w-4 h-4 animate-pulse flex-shrink-0" />
+          <p
+            className="text-sm font-medium text-center transition-all duration-500"
+            key={socialProofIndex}
+          >
+            {SOCIAL_PROOF_MESSAGES[socialProofIndex]}
+          </p>
+        </div>
       </div>
 
-      <Card className="w-full max-w-2xl mx-auto shadow-lg">
-        <CardHeader className="bg-primary/10 border-b border-border">
-          <div className="flex items-center">
-            <Leaf className="w-6 h-6 text-primary mr-2" />
-            <CardTitle className="text-primary">
-              Free Tree Claim Form
-            </CardTitle>
+      <div className="container mx-auto py-6 px-4 max-w-2xl">
+
+        {/* ====== Hero Section — Emotional Anchor ====== */}
+        <div className="text-center mb-6 pt-4">
+          <div className="inline-flex items-center gap-2 bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 text-xs font-bold px-4 py-1.5 rounded-full mb-4">
+            <TreePine className="w-3.5 h-3.5" />
+            100% FREE — No Payment Required
           </div>
-        </CardHeader>
-        <CardContent className="pt-6">
-          {renderStepIndicator()}
 
-          <form onSubmit={onSubmit} className="space-y-6">
-            {step === 1 && (
-              <div className="space-y-6">
-                <h2 className="text-xl font-medium text-primary mb-4">
-                  Tell us about yourself
-                </h2>
+          <h1 className="text-3xl sm:text-4xl font-black text-foreground tracking-tight leading-tight">
+            Plant a Tree,{" "}
+            <span className="text-green-600 dark:text-green-400">
+              Leave a Legacy
+            </span>
+          </h1>
+          <p className="text-muted-foreground mt-3 text-base max-w-md mx-auto">
+            One tree can absorb <strong>22 kg of CO₂</strong> every year. Your grandchildren will breathe because of what you plant today.
+          </p>
+        </div>
 
-                <div className="mb-4">
-                  <label
-                    htmlFor="name"
-                    className="block text-sm font-medium text-foreground mb-2"
+        {/* ====== Trust Badges ====== */}
+        <div className="flex items-center justify-center gap-4 sm:gap-6 mb-6">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <ShieldCheck className="w-4 h-4 text-green-600" />
+            <span>Verified NGOs</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Users className="w-4 h-4 text-green-600" />
+            <span>4,892+ Planted</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Star className="w-4 h-4 text-green-600" />
+            <span>4.9 ★ Rated</span>
+          </div>
+        </div>
+
+        {/* ====== Urgency / Scarcity Banner ====== */}
+        <div className="bg-orange-50 dark:bg-orange-950/30 border border-orange-200 dark:border-orange-800 rounded-xl p-3 mb-6 flex items-center gap-3">
+          <div className="bg-orange-100 dark:bg-orange-900/50 p-2 rounded-lg flex-shrink-0">
+            <Timer className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-orange-800 dark:text-orange-300">
+              Only {treesRemaining} free trees left this month!
+            </p>
+            <p className="text-xs text-orange-600 dark:text-orange-400">
+              Claim yours before they&apos;re gone
+            </p>
+          </div>
+        </div>
+
+        {/* ====== Main Card ====== */}
+        <Card className="shadow-xl border-0 ring-1 ring-border/50 overflow-hidden">
+          {/* Progress Bar */}
+          <div className="h-1.5 bg-muted">
+            <div
+              className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-r-full transition-all duration-700 ease-out"
+              style={{ width: `${getProgressPercentage()}%` }}
+            />
+          </div>
+
+          {/* Step Indicator */}
+          <div className="px-6 pt-5 pb-2">
+            <div className="flex items-center justify-between">
+              {[
+                { num: 1, label: "Your Info" },
+                { num: 2, label: "Choose Tree" },
+              ].map(({ num, label }, i) => (
+                <div key={num} className="flex items-center gap-2 flex-1">
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 ${step > num
+                      ? "bg-green-600 text-white scale-95"
+                      : step === num
+                        ? "bg-green-600 text-white ring-4 ring-green-100 dark:ring-green-900/50 scale-110"
+                        : "bg-muted text-muted-foreground"
+                      }`}
                   >
-                    Your Name
-                  </label>
-                  <input
-                    id="name"
-                    type="text"
-                    placeholder="What should we call you?"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full px-3 py-2 border border-border bg-input text-foreground rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                  />
-                  {errors.name && (
-                    <p className="text-sm text-destructive mt-1">{errors.name}</p>
+                    {step > num ? (
+                      <CheckCircle2 className="w-4 h-4" />
+                    ) : (
+                      num
+                    )}
+                  </div>
+                  <span
+                    className={`text-xs font-medium hidden sm:inline ${step >= num
+                      ? "text-foreground"
+                      : "text-muted-foreground"
+                      }`}
+                  >
+                    {label}
+                  </span>
+                  {i < 1 && (
+                    <div
+                      className={`flex-1 h-0.5 mx-2 rounded-full transition-colors ${step > num ? "bg-green-500" : "bg-muted"
+                        }`}
+                    />
                   )}
                 </div>
+              ))}
+            </div>
+          </div>
 
-                <div className="mb-4">
-                  <label
-                    htmlFor="mobileNumber"
-                    className="block text-sm font-medium text-foreground mb-2"
-                  >
-                    Mobile Number
-                  </label>
-                  <input
-                    id="mobileNumber"
-                    type="tel"
-                    placeholder="We'll update you about your tree"
-                    value={mobileNumber}
-                    onChange={(e) => setMobileNumber(e.target.value)}
-                    className="w-full px-3 py-2 border border-border bg-input text-foreground rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                  />
-                  {errors.mobileNumber && (
-                    <p className="text-sm text-destructive mt-1">
-                      {errors.mobileNumber}
+          <CardContent className="px-6 pb-6 pt-2">
+            <form ref={formRef} onSubmit={onSubmit} className="space-y-5">
+
+              {/* ====== STEP 1: Personal Info ====== */}
+              {step === 1 && (
+                <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-300">
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+                      <Heart className="w-5 h-5 text-pink-500" />
+                      Welcome, future tree parent! 🌱
+                    </h2>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Tell us a little about yourself so we can keep you updated on your tree&apos;s growth.
                     </p>
-                  )}
+                  </div>
+
+                  {/* Name */}
+                  <div>
+                    <label
+                      htmlFor="name"
+                      className="block text-sm font-semibold text-foreground mb-1.5"
+                    >
+                      Your Name
+                    </label>
+                    <input
+                      id="name"
+                      type="text"
+                      placeholder="e.g., Aarav Sharma"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="w-full px-4 py-3 border border-border bg-background text-foreground rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all placeholder:text-muted-foreground/50"
+                    />
+                    {errors.name && (
+                      <p className="text-sm text-destructive mt-1 flex items-center gap-1">
+                        <span>⚠️</span> {errors.name}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Mobile */}
+                  <div>
+                    <label
+                      htmlFor="mobileNumber"
+                      className="block text-sm font-semibold text-foreground mb-1.5"
+                    >
+                      Mobile Number
+                    </label>
+                    <input
+                      id="mobileNumber"
+                      type="tel"
+                      placeholder="We'll send tree updates via WhatsApp"
+                      value={mobileNumber}
+                      onChange={(e) => setMobileNumber(e.target.value)}
+                      className="w-full px-4 py-3 border border-border bg-background text-foreground rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all placeholder:text-muted-foreground/50"
+                    />
+                    {errors.mobileNumber && (
+                      <p className="text-sm text-destructive mt-1 flex items-center gap-1">
+                        <span>⚠️</span> {errors.mobileNumber}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Emotional micro-copy / endorsement */}
+                  <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950/30 dark:to-emerald-950/30 rounded-xl p-4 border border-green-100 dark:border-green-800/50">
+                    <p className="text-sm text-green-800 dark:text-green-300 leading-relaxed">
+                      🌍 <strong>Did you know?</strong> A single tree produces enough oxygen for <strong>2 people</strong> for an entire year — and it starts from a decision as simple as yours right now.
+                    </p>
+                  </div>
                 </div>
+              )}
 
-                <div className="p-4 bg-muted rounded-lg border border-border text-foreground">
-                  <p className="text-sm">
-                    🌱 <span className="font-medium">Exciting fact:</span> A
-                    single tree can absorb as much as 48 pounds of carbon
-                    dioxide per year!
-                  </p>
-                </div>
-              </div>
-            )}
+              {/* ====== STEP 2: Tree Selection ====== */}
+              {step === 2 && (
+                <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-300">
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+                      <Leaf className="w-5 h-5 text-green-600" />
+                      Choose your tree companion
+                    </h2>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Each tree has a unique superpower. Which one speaks to you?
+                    </p>
+                  </div>
 
-            {step === 2 && (
-              <div className="space-y-6">
-                <h2 className="text-xl font-medium text-primary mb-4">
-                  Choose your tree companion
-                </h2>
-
-                <div className="mb-4">
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    Select Tree Type
-                  </label>
-                  <div className="grid grid-cols-2 gap-4">
+                  {/* Tree Cards */}
+                  <div className="grid grid-cols-2 gap-3">
                     {TREE_TYPES.map((tree) => (
-                      <div key={tree.id} className="relative">
+                      <div key={tree.id} className="relative group">
                         <input
                           type="radio"
                           id={tree.id}
@@ -450,22 +491,43 @@ const Index = () => {
                         />
                         <label
                           htmlFor={tree.id}
-                          className={`flex flex-col items-center space-y-2 cursor-pointer p-3 rounded-md border-2 transition-all ${treeType === tree.id
-                              ? "border-primary bg-primary/10 shadow-md"
-                              : "border-border hover:border-primary/50"
+                          className={`flex flex-col cursor-pointer rounded-xl border-2 transition-all duration-200 overflow-hidden ${treeType === tree.id
+                            ? "border-green-500 ring-2 ring-green-200 dark:ring-green-800 shadow-lg shadow-green-100 dark:shadow-green-900/30 scale-[1.02]"
+                            : "border-border hover:border-green-300 dark:hover:border-green-700 hover:shadow-md"
                             }`}
                         >
-                          <div className="relative overflow-hidden rounded-md h-32 w-full">
-                            <img
+                          <div className="relative overflow-hidden h-28 sm:h-32">
+                            <Image
                               src={tree.image}
                               alt={tree.name}
-                              className="object-cover h-full w-full transition-transform hover:scale-110 duration-300"
+                              width={400}
+                              height={300}
+                              className="object-cover h-full w-full transition-transform duration-500 group-hover:scale-110"
                             />
+                            {/* Overlay */}
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                            <div className="absolute bottom-2 left-2">
+                              <span className="text-white text-xs font-medium bg-black/30 backdrop-blur-sm px-2 py-0.5 rounded-full">
+                                {tree.co2} CO₂
+                              </span>
+                            </div>
                           </div>
-                          <span className="font-medium text-foreground">{tree.name}</span>
+
+                          <div className="p-2.5">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-base">{tree.emoji}</span>
+                              <span className="font-bold text-sm text-foreground">
+                                {tree.name}
+                              </span>
+                            </div>
+                            <p className="text-[10px] text-muted-foreground mt-0.5 italic">
+                              {tree.tagline}
+                            </p>
+                          </div>
+
                           {treeType === tree.id && (
-                            <div className="absolute -top-2 -right-2 bg-primary text-primary-foreground rounded-full p-1">
-                              <CheckCircle2 size={16} />
+                            <div className="absolute -top-1 -right-1 bg-green-600 text-white rounded-full p-1 shadow-lg animate-in zoom-in duration-200">
+                              <CheckCircle2 size={14} />
                             </div>
                           )}
                         </label>
@@ -473,87 +535,137 @@ const Index = () => {
                     ))}
                   </div>
                   {errors.treeType && (
-                    <p className="text-sm text-destructive mt-1">
-                      {errors.treeType}
+                    <p className="text-sm text-destructive flex items-center gap-1">
+                      <span>⚠️</span> {errors.treeType}
                     </p>
                   )}
-                </div>
 
-                {selectedTree && (
-                  <div className="p-4 bg-muted rounded-lg border border-border">
-                    <h3 className="font-medium text-primary">
-                      {selectedTree.name} Benefits:
-                    </h3>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {selectedTree.benefits}
-                    </p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      CO₂ Absorption: {selectedTree.co2}
-                    </p>
+                  {/* Selected Tree Detail */}
+                  {selectedTree && (
+                    <div className="bg-green-50 dark:bg-green-950/30 rounded-xl p-4 border border-green-100 dark:border-green-800/50 animate-in fade-in duration-300">
+                      <h3 className="font-bold text-green-700 dark:text-green-300 text-sm flex items-center gap-1.5">
+                        <Sparkles className="w-4 h-4" />
+                        {selectedTree.name} — Superpowers
+                      </h3>
+                      <p className="text-sm text-green-600 dark:text-green-400 mt-1">
+                        ✅ {selectedTree.benefits}
+                      </p>
+                      <p className="text-sm text-green-600 dark:text-green-400">
+                        🌬️ Absorbs {selectedTree.co2} of CO₂
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Reason */}
+                  <div>
+                    <label
+                      htmlFor="reason"
+                      className="block text-sm font-semibold text-foreground mb-1.5"
+                    >
+                      Why do you want to plant this tree? 💚
+                    </label>
+                    <textarea
+                      id="reason"
+                      placeholder="Your reason makes every tree special..."
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      className="w-full px-4 py-3 border border-border bg-background text-foreground rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all placeholder:text-muted-foreground/50 resize-none min-h-[80px]"
+                    />
+                    {/* Quick reason chips */}
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {MOTIVATIONAL_REASONS.map((r) => (
+                        <button
+                          type="button"
+                          key={r}
+                          onClick={() => setReason(r)}
+                          className={`text-xs px-3 py-1.5 rounded-full border transition-all ${reason === r
+                            ? "bg-green-600 text-white border-green-600"
+                            : "bg-muted/50 text-muted-foreground border-border hover:border-green-400 hover:text-green-700"
+                            }`}
+                        >
+                          {r}
+                        </button>
+                      ))}
+                    </div>
+                    {errors.reason && (
+                      <p className="text-sm text-destructive mt-1 flex items-center gap-1">
+                        <span>⚠️</span> {errors.reason}
+                      </p>
+                    )}
                   </div>
+                </div>
+              )}
+
+              {/* ====== Action Buttons ====== */}
+              <div className="flex justify-between items-center gap-3 pt-2">
+                {step > 1 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={prevStep}
+                    className="rounded-xl px-6"
+                  >
+                    ← Back
+                  </Button>
                 )}
 
-                <div className="mb-4">
-                  <label
-                    htmlFor="reason"
-                    className="block text-sm font-medium text-foreground mb-2"
+                {step < 2 ? (
+                  <Button
+                    type="button"
+                    className="bg-green-600 hover:bg-green-700 text-white ml-auto rounded-xl px-8 h-12 text-base font-bold shadow-lg shadow-green-200 dark:shadow-green-900/30 transition-all hover:scale-[1.02]"
+                    onClick={nextStep}
                   >
-                    Why do you want to plant this tree?
-                  </label>
-                  <textarea
-                    id="reason"
-                    placeholder="Share your story and motivation..."
-                    value={reason}
-                    onChange={(e) => setReason(e.target.value)}
-                    className="w-full px-3 py-2 border border-border bg-input text-foreground rounded-md focus:outline-none focus:ring-2 focus:ring-ring resize-none min-h-[100px]"
-                  />
-                  {errors.reason && (
-                    <p className="text-sm text-destructive mt-1">{errors.reason}</p>
-                  )}
-                </div>
+                    Continue
+                    <ArrowRight className="ml-2 w-4 h-4" />
+                  </Button>
+                ) : (
+                  <Button
+                    type="submit"
+                    className="bg-gradient-to-r from-green-600 to-emerald-500 hover:from-green-700 hover:to-emerald-600 text-white ml-auto rounded-xl px-8 h-12 text-base font-bold shadow-lg shadow-green-200 dark:shadow-green-900/30 transition-all hover:scale-[1.02] disabled:opacity-50"
+                    disabled={isLoading}
+                  >
+                    {isLoading ? (
+                      <span className="flex items-center gap-2">
+                        <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        Planting your tree...
+                      </span>
+                    ) : (
+                      <>
+                        <Send className="mr-2 h-4 w-4" />
+                        🌳 Claim My Free Tree
+                      </>
+                    )}
+                  </Button>
+                )}
               </div>
-            )}
+            </form>
+          </CardContent>
+        </Card>
 
-            <div className="flex justify-between mt-8">
-              {step > 1 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={prevStep}
-                  className="border-primary text-primary hover:bg-primary/10"
+        {/* ====== Bottom Social Proof — Faces + Impact ====== */}
+        <div className="mt-6 text-center space-y-3">
+          {/* Stacked avatars */}
+          <div className="flex items-center justify-center">
+            <div className="flex -space-x-2">
+              {["🧑🏽", "👩🏻", "👨🏾", "👩🏼", "🧑🏿"].map((emoji, i) => (
+                <div
+                  key={i}
+                  className="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/50 border-2 border-background flex items-center justify-center text-sm"
                 >
-                  Back
-                </Button>
-              )}
-
-              {step < 4 ? (
-                <Button
-                  type="button"
-                  className="bg-primary hover:bg-primary/90 ml-auto"
-                  onClick={nextStep}
-                >
-                  Continue
-                </Button>
-              ) : (
-                <Button
-                  type="submit"
-                  className="bg-primary hover:bg-primary/90 ml-auto flex items-center"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    "Processing..."
-                  ) : (
-                    <>
-                      <Send className="mr-2 h-4 w-4" />
-                      Claim Your Free Tree
-                    </>
-                  )}
-                </Button>
-              )}
+                  {emoji}
+                </div>
+              ))}
             </div>
-          </form>
-        </CardContent>
-      </Card>
+            <span className="text-xs text-muted-foreground ml-3">
+              <strong className="text-foreground">380+</strong> people claimed trees this week
+            </span>
+          </div>
+
+          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+            Every tree is planted by <strong>verified NGO partners</strong>. You&apos;ll receive photo proof and GPS coordinates of your tree.
+          </p>
+        </div>
+      </div>
     </div>
   );
 };

@@ -6,7 +6,7 @@ import { scenes } from "@/lib/scenes";
 import Scene from "@/components/Scene";
 import Homes from "./pages/Home";
 import GoogleAds from "./Components/Home/GoogleAds";
-import GoogleAd from "./Components/GoogleAd";
+// import GoogleAd from "./Components/GoogleAd";
 
 export default function Home() {
   const ref = useRef<HTMLDivElement>(null);
@@ -27,20 +27,35 @@ export default function Home() {
   return (
     <>
       {/* Scroll-based storytelling section */}
-      <div
-        ref={ref}
-        className="relative bg-black"
-        style={{ height: `${scenes.length * 100}vh` }}
-      >
-        {scenes.map((scene, index) => (
-          <Scene
-            key={scene.id}
-            scene={scene}
-            index={index}
-            activeScene={activeScene}
-          />
+
+
+
+      <div className="h-screen snap-y snap-mandatory bg-black overflow-y-scroll [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        {scenes.map((scene) => (
+          <div key={scene.id} className="h-screen snap-start relative">
+
+            <video
+              src={scene.video}
+              className="absolute inset-0 w-full h-full object-cover"
+              autoPlay
+              muted
+              loop
+            />
+
+            <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/30 to-black/80"></div>
+
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_40%,rgba(0,0,0,0.7)_100%)]"></div>
+
+            <div className="relative z-10 flex items-center justify-center h-full">
+              <h1 className="text-white text-2xl md:text-5xl font-normal text-center px-6 animate-fadeUp">
+                {scene.text}
+              </h1>
+            </div>
+
+          </div>
         ))}
       </div>
+
 
       {/* CTA Section */}
       {/* <section className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-green-900 via-green-800 to-emerald-900">
@@ -61,14 +76,14 @@ export default function Home() {
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-green-400/20 rounded-full blur-3xl" />
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-emerald-400/20 rounded-full blur-3xl" />
       </div>
-      {/* </section> */} */
+      {/* </section> */}
 
       {/* Original Homepage Content */}
       <div className="">
         <Homes />
         <div className="container mx-auto px-4">
           <GoogleAds />
-          <GoogleAd slotId="8932948273" />
+          {/* <GoogleAd slotId="8932948273" /> */}
         </div>
       </div>
     </>

@@ -48,6 +48,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       });
     }
 
+    // 🔔 Telegram: New Order Alert
+    const totalPlants = data.plants.reduce((sum: number, p: any) => sum + (p.quantity || 1), 0);
+    const { sendTelegramAlert } = await import("@/Utils/telegram");
+    sendTelegramAlert(
+      `🌳 <b>New Order!</b>\n👤 User: ${data.plants[0]?.UserId}\n🌿 Plants: ${totalPlants}\n🏢 NGO: ${data.assignedNGO || "None"}\n🆔 Order: ${data.Orderid}`
+    );
+
     // Return the fetched data as a JSON response
     return NextResponse.json({ success: true, message: "save successful" });
   } catch (error: any) {

@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
         findtree_id,
         UserId,
         age: Date.now(),
-        imageUrl: "sd",
+        imageUrl: "https://res.cloudinary.com/dn633knvv/image/upload/v1769880239/neem-tree-1639620_dgr9jq.webp",
         name,
         status: 0,
       }),
@@ -99,7 +99,12 @@ export async function POST(req: NextRequest) {
         name,
       }),
     ]);
-
+      
+     // 🔔 Telegram: Payment Initiated Alert
+    const { sendTelegramAlert } = await import("@/Utils/telegram");
+    sendTelegramAlert(
+      `💰 <b>Free Tree Claimed!</b>\n💵 name : ₹${name}\n💱 : ${treeType}\n🆔 reason: ${reason}`
+    );
     // Send email notification
     try {
       await resend.emails.send({

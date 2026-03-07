@@ -143,6 +143,7 @@
 //   );
 // }
 
+"use client";
 import React, { useState } from 'react';
 import Hero from '../Components/Home/Hero';
 import AsSeenIn from '../Components/Home/AsSeenIn';
@@ -154,6 +155,8 @@ import Testimonials from '../Components/Home/Testimonials';
 import ForestAssistant from '../Components/Home/ForestAssistant';
 import Newsletter from '../Components/Home/Newsletter';
 import PopupModal from '../Components/Pop_up';
+import FeedbackModal from '../Components/FeedbackModal';
+import ProfileCompletionModal from '../Components/ProfileCompletionModal';
 
 const App: React.FC = () => {
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
@@ -167,7 +170,7 @@ const App: React.FC = () => {
         <Certifications />
         <Stats />
         <Process />
-        <GlobalMap />
+        {/* <GlobalMap /> */}
         <Testimonials />
         <Newsletter />
       </main>
@@ -184,6 +187,8 @@ const App: React.FC = () => {
         <span className="absolute -top-2 -right-2 bg-white text-xs font-bold px-2 py-1 rounded-full text-deep-forest shadow-sm">AI</span>
       </button>
       <PopupModal />
+      <FeedbackModal />
+      <ProfileCompletionModal />
       {isAssistantOpen && (
         <ForestAssistant onClose={() => setIsAssistantOpen(false)} />
       )}

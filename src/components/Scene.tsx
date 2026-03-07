@@ -4,6 +4,7 @@
 import { motion, MotionValue, useTransform } from "framer-motion";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 
 interface SceneProps {
     scene: {
@@ -76,9 +77,11 @@ export default function Scene({ scene, index, activeScene }: SceneProps) {
                     }}
                 >
                     {/* Preload poster image for reduced motion users */}
-                    <img
+                    <Image
                         src={`/posters/scene${index + 1}.jpg`}
                         alt=""
+                        width={1}
+                        height={1}
                         className="hidden"
                         onLoad={() => setPosterLoaded(true)}
                         onError={() => {

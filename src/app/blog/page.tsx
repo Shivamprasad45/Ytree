@@ -4,7 +4,7 @@ import DbConnect from "@/Utils/mongooesConnect";
 import BlogListClient from "./BlogListClient";
 import { IBlog } from "../../type";
 import type { Metadata } from "next";
-import GoogleAd from "../Components/GoogleAd";
+// import GoogleAd from "../Components/GoogleAd";
 
 export const dynamic = "force-dynamic";
 
@@ -58,9 +58,9 @@ export default async function BlogPage() {
 
     return (
         <div className="container mx-auto px-4 py-8">
-            <GoogleAd slotId="8932948273" className="mb-6" />
+            {/* <GoogleAd slotId="8932948273" className="mb-6" /> */}
             <BlogListClient initialBlogs={blogs} categories={categories} tags={tags} />
-            <GoogleAd slotId="8932948273" className="mt-8" />
+            {/* <GoogleAd slotId="8932948273" className="mt-8" /> */}
         </div>
     );
 }

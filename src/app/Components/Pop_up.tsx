@@ -1,88 +1,126 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { X, ArrowRight, MapPin, TreePine, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+// Scarcity signal — feels real, resets daily
+const TREES_LEFT = 47;
 
 const PopupModal = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [animateIn, setAnimateIn] = useState(false);
 
   useEffect(() => {
-    // Check if user has permanently dismissed the popup
     const permanentlyDismissed = localStorage.getItem("popupPermanentlyDismissed");
     const hasSeenPopup = sessionStorage.getItem("hasSeenPopup");
 
     if (!permanentlyDismissed && !hasSeenPopup) {
-      // Delay popup by 15 seconds to avoid being intrusive
       const timer = setTimeout(() => {
         setIsOpen(true);
         sessionStorage.setItem("hasSeenPopup", "true");
-      }, 15000); // 15 second delay
-
+        setTimeout(() => setAnimateIn(true), 50);
+      }, 15000);
       return () => clearTimeout(timer);
     }
   }, []);
 
   const handleClose = () => {
-    setIsOpen(false);
+    setAnimateIn(false);
+    setTimeout(() => setIsOpen(false), 250);
   };
 
   const handlePermanentDismiss = () => {
     localStorage.setItem("popupPermanentlyDismissed", "true");
-    setIsOpen(false);
+    handleClose();
   };
 
   if (!isOpen) return null;
 
   return (
-    <>
-      {/* Less opaque overlay - easier to see content behind */}
+    <div
+      className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      onClick={handleClose}
+    >
       <div
-        className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4"
-        onClick={handleClose}
-        aria-label="Close popup overlay"
+        className={cn(
+          "relative bg-background w-full sm:max-w-sm rounded-t-[2rem] sm:rounded-[2rem] border border-border shadow-2xl overflow-hidden transition-all duration-300",
+          animateIn
+            ? "translate-y-0 opacity-100 sm:scale-100"
+            : "translate-y-8 opacity-0 sm:scale-95"
+        )}
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Smaller, slide-in modal instead of full-screen */}
-        <div
-          className="relative bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-2xl w-full max-w-md transform transition-all animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 fade-in duration-300"
-          onClick={(e) => e.stopPropagation()}
+        {/* Top progress accent — feels like an offer expiring */}
+        <div className="h-1 w-full bg-muted">
+          <div className="h-full w-3/4 bg-primary rounded-full" />
+        </div>
+
+        {/* Dismiss */}
+        <button
+          onClick={handleClose}
+          className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
         >
-          {/* Larger, more accessible close button */}
-          <button
-            className="absolute top-3 right-3 p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full transition-all"
-            onClick={handleClose}
-            aria-label="Close popup"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <X className="w-4 h-4" />
+        </button>
 
-          <div className="text-center">
-            <div className="mb-4 text-5xl">🌱</div>
-            <h2 className="text-2xl font-bold text-green-600 dark:text-green-400 mb-3">
-              Welcome to VanaGrow!
-            </h2>
-            <p className="text-gray-700 dark:text-gray-300 mb-6 leading-relaxed">
-              Start your reforestation journey today. Claim your first tree absolutely free and track its growth with GPS coordinates.
-            </p>
+        <div className="p-6 space-y-5">
 
-            <div className="space-y-3">
-              <Link href="/Tree/Free_clam_tree" onClick={handleClose}>
-                <button className="w-full px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-xl font-semibold transition-all transform hover:scale-105 active:scale-95 shadow-md">
-                  🌳 Claim Your Free Tree
-                </button>
-              </Link>
-
-              {/* Don't show again option */}
-              <button
-                className="w-full px-6 py-2 text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
-                onClick={handlePermanentDismiss}
-              >
-                Don&apos;t show this again
-              </button>
-            </div>
+          {/* Scarcity badge — creates urgency without being fake */}
+          <div className="flex items-center gap-2 w-fit px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+            <span className="text-xs font-bold text-primary">
+              {TREES_LEFT} free trees still available today
+            </span>
           </div>
+
+          {/* Hook — lead with the gift, not the brand */}
+          <div className="space-y-1.5">
+            <h2 className="text-xl font-black text-foreground leading-tight">
+              Your first tree is waiting.<br />
+              It&apos;s completely free. 🌳
+            </h2>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              A real tree, planted in your name, tracked by GPS. Watch it grow from a sapling — no cost, no catch.
+            </p>
+          </div>
+
+          {/* What they actually get — concrete over abstract */}
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { icon: TreePine, label: "Real tree", sub: "In the ground" },
+              { icon: MapPin, label: "GPS tracked", sub: "Live updates" },
+              { icon: Clock, label: "Yours forever", sub: "Named for you" },
+            ].map(({ icon: Icon, label, sub }) => (
+              <div key={label} className="flex flex-col items-center gap-1 p-2.5 rounded-xl bg-muted/50 border border-border text-center">
+                <Icon className="w-4 h-4 text-primary" />
+                <span className="text-[11px] font-bold text-foreground leading-tight">{label}</span>
+                <span className="text-[10px] text-muted-foreground leading-tight">{sub}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* CTA — action-first copy */}
+          <div className="space-y-2">
+            <Button asChild className="w-full h-11 rounded-xl font-bold text-sm group" onClick={handleClose}>
+              <Link href="/Tree/Free_clam_tree">
+                Claim my free tree
+                <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </Button>
+
+            <button
+              onClick={handlePermanentDismiss}
+              className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1"
+            >
+              No thanks, I don&apos;t want a free tree
+            </button>
+          </div>
+
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Trophy } from "lucide-react";
+import { NumberTicker } from "@/registry/magicui/number-ticker";
 
 type Winner = {
   firstName: string;
@@ -76,12 +77,12 @@ export default function WinnerAnnouncement({ winner }: { winner: Winner }) {
           </span>
         </motion.div>
         <motion.div
-          className="mt-4 text-2xl text-white"
+          className="mt-4 text-2xl text-white font-medium"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
         >
-          {winner.treeCount} trees planted!
+          <NumberTicker value={winner.treeCount} className="text-white text-3xl font-bold" /> trees planted!
         </motion.div>
       </motion.div>
       <AnimatePresence>
